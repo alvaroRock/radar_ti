@@ -1,6 +1,9 @@
 
 "use client";
 
+import { useEffect, useState } from "react";
+import { apiFetch } from "@/lib/api";
+
 import {
   LayoutDashboard,
   Server,
@@ -22,6 +25,20 @@ const menuItems = [
   { label: "Controles", icon: ClipboardCheck, active: false },
   { label: "Alertas", icon: Bell, active: false },
 ];
+
+interface Asset {
+  id: number;
+  name: string;
+  asset_type: string;
+  environment: string;
+  hostname: string | null;
+  ip_address: string | null;
+  description: string | null;
+  criticality: string;
+  status: string;
+  created_at: string;
+  updated_at: string;
+}
 
 const indicators = [
   {
@@ -51,6 +68,20 @@ const indicators = [
 ];
 
 export default function Home() {
+
+  const [assets, setAssets] = useState<Asset[] | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    apiFetch<Asset[]>("/assets/")
+      .then((data) => {
+        setAssets(data);
+      })
+      .catch((err: Error) => {
+        setError(err.message);
+      });
+  }, []);
+
   return (
     <div className="flex min-h-screen bg-[#0b1120] text-slate-100">
 
@@ -81,11 +112,10 @@ export default function Home() {
             return (
               <div
                 key={item.label}
-                className={`flex items-center gap-3 rounded-lg px-3 py-3 text-sm ${
-                  item.active
-                    ? "bg-blue-600/15 text-blue-400"
-                    : "text-slate-400 hover:bg-slate-800"
-                }`}
+                className={`flex items-center gap-3 rounded-lg px-3 py-3 text-sm ${item.active
+                  ? "bg-blue-600/15 text-blue-400"
+                  : "text-slate-400 hover:bg-slate-800"
+                  }`}
               >
                 <Icon size={19} />
                 {item.label}
@@ -166,7 +196,11 @@ export default function Home() {
                   </div>
 
                   <p className="mt-5 text-3xl font-bold">
-                    {item.value}
+                    {item.title === "Activos tecnológicos"
+                      ? assets === null
+                        ? "..."
+                        : assets.length
+                      : item.value}
                   </p>
 
                   <p className="mt-2 text-xs text-slate-500">
@@ -175,6 +209,11 @@ export default function Home() {
                 </div>
               );
             })}
+            {error && (
+              <p className="text-sm text-red-400">
+                No se pudieron cargar los activos: {error}
+              </p>
+            )}
           </section>
 
           {/* MAIN PANELS */}
@@ -264,3 +303,4 @@ export default function Home() {
     </div>
   );
 }
+
