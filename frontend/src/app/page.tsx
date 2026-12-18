@@ -3,6 +3,8 @@
 
 import { useEffect, useState } from "react";
 import { apiFetch } from "@/lib/api";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 
 import {
   LayoutDashboard,
@@ -19,11 +21,11 @@ import {
 } from "lucide-react";
 
 const menuItems = [
-  { label: "Dashboard", icon: LayoutDashboard, active: true },
-  { label: "Inventario TI", icon: Server, active: false },
-  { label: "Riesgos", icon: ShieldAlert, active: false },
-  { label: "Controles", icon: ClipboardCheck, active: false },
-  { label: "Alertas", icon: Bell, active: false },
+  { label: "Dashboard", icon: LayoutDashboard, href: "/" },
+  { label: "Inventario TI", icon: Server, href: "/inventario" },
+  { label: "Riesgos", icon: ShieldAlert, href: null },
+  { label: "Controles", icon: ClipboardCheck, href: null },
+  { label: "Alertas", icon: Bell, href: null },
 ];
 
 interface Asset {
@@ -71,6 +73,7 @@ export default function Home() {
 
   const [assets, setAssets] = useState<Asset[] | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const pathname = usePathname();
 
   useEffect(() => {
     apiFetch<Asset[]>("/assets/")
@@ -108,18 +111,30 @@ export default function Home() {
         <nav className="space-y-2">
           {menuItems.map((item) => {
             const Icon = item.icon;
+            const active = pathname === item.href;
+
+            const className = `flex items-center gap-3 rounded-lg px-3 py-3 text-sm transition-colors ${active
+                ? "bg-blue-600/15 text-blue-400"
+                : "text-slate-400 hover:bg-slate-800"
+              }`;
+
+            if (!item.href) {
+              return (
+                <div
+                  key={item.label}
+                  className={`${className} cursor-not-allowed opacity-50`}
+                >
+                  <Icon size={19} />
+                  {item.label}
+                </div>
+              );
+            }
 
             return (
-              <div
-                key={item.label}
-                className={`flex items-center gap-3 rounded-lg px-3 py-3 text-sm ${item.active
-                  ? "bg-blue-600/15 text-blue-400"
-                  : "text-slate-400 hover:bg-slate-800"
-                  }`}
-              >
+              <Link key={item.label} href={item.href} className={className}>
                 <Icon size={19} />
                 {item.label}
-              </div>
+              </Link>
             );
           })}
         </nav>
